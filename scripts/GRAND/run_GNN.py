@@ -1,4 +1,5 @@
 import argparse
+import copy
 import time
 import os
 
@@ -285,11 +286,13 @@ def main(cmd_opt):
 
   parameters = [p for p in model.parameters() if p.requires_grad]
   print_model_params(model)
-  optimizer = get_optimizer(opt['optimizer'], parameters, lr=opt['lr'], weight_decay=opt['decay'])
-  best_time = best_epoch = train_acc = val_acc = test_acc = precision = recall = F1score = 0
-  val_acc = 999999999 if 'custom' in opt['dataset'] else 0 # custom for BOLD signal prediction, others for classification
+  init_state = copy.deepcopy(model.state_dict())
   # this_test = test_OGB if opt['dataset'] == 'ogbn-arxiv' else test
   for foldi in range(5):
+    model.load_state_dict(init_state)
+    optimizer = get_optimizer(opt['optimizer'], parameters, lr=opt['lr'], weight_decay=opt['decay'])
+    best_time = best_epoch = train_acc = val_acc = test_acc = precision = recall = F1score = 0
+    val_acc = 999999999 if 'custom' in opt['dataset'] else 0 # custom for BOLD signal prediction, others for classification
     for epoch in range(1, opt['epoch']):
       start_time = time.time()
 
